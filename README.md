@@ -2,6 +2,14 @@
 
 A tiny Flask app that serves one joke at a time. The first joke arrives with the HTML. **Next joke** fetches a different one without refreshing the page.
 
+## Demo
+
+[![Watch the Joke Break walkthrough](docs/preview.jpg)](https://snega12.github.io/Joke-app/)
+
+**[▶ Watch the 17-second demo](https://snega12.github.io/Joke-app/)** · [Download MP4](https://github.com/Snega12/Joke-app/raw/refs/heads/main/docs/demo.mp4)
+
+Watch the joke change and see the JSON response behind each click.
+
 ## Run with Docker
 
 ```sh
