@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joke break</title>
+<style>
+* { box-sizing:border-box }
+body { background:#fff5d8; color:#202342; display:grid; place-items:center; min-height:100dvh; margin:0; font:16px/1.5 system-ui,sans-serif }
+main { width:min(90%,660px); background:#fffefa; padding:clamp(26px,6vw,58px); border:2px solid; border-radius:22px; box-shadow:7px 8px #202342 }
+header { display:flex; align-items:center; justify-content:space-between; font-weight:750; letter-spacing:2px; font-size:14px }
+svg { width:56px; transform:rotate(12deg) }
+h1 { margin:32px 0 38px; font:700 clamp(29px,5vw,46px)/1.17 Georgia,serif; letter-spacing:-.03em }
+button { font:inherit; font-weight:700; cursor:pointer; border:0; background:#343080; color:white; padding:13px 22px; border-radius:12px }
+button:hover { background:#524bc0 } button:disabled { opacity:.65 }
+p:empty { display:none }
+</style>
+</head>
+<body>
+<main>
+  <header>JOKE BREAK
+    <svg aria-hidden="true" viewBox="0 0 60 60" fill="#ffcf44" stroke="currentColor" stroke-width="3">
+      <circle cx="30" cy="30" r="28"/><path d="M17 26q5-9 10 0m6 0q5-9 10 0M15 34q15 25 30 0Z" fill="none" stroke-linecap="round"/>
+    </svg>
+  </header>
+  <h1 data-id="{{ id }}" aria-live="polite">{{ joke }}</h1>
+  <button type="button" hidden>Next joke &nbsp; →</button>
+  <noscript><a href="/">Another joke</a></noscript>
+  <p role="alert"></p>
+</main>
+<script>
+const text = document.querySelector('h1');
+const next = document.querySelector('button');
+const error = document.querySelector('[role=alert]');
+next.hidden = false;
+next.onclick = async () => {
+  next.disabled = true;
+  error.textContent = '';
+  try {
+    const response = await fetch('/api/joke?exclude=' + text.dataset.id);
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    text.textContent = data.joke;
+    text.dataset.id = data.id;
+  } catch {
+    error.textContent = 'Couldn’t load a joke. Please try again.';
+  } finally {
+    next.disabled = false;
+  }
+};
+</script>
+</body>
+</html>

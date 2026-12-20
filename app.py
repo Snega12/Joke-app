@@ -1,5 +1,6 @@
-from flask import Flask, Response
 import random
+
+from flask import Flask, jsonify, render_template, request
 
 app = Flask(__name__)
 
@@ -11,35 +12,24 @@ jokes = [
     "Parallel lines have so much in common… it’s a shame they’ll never meet."
 ]
 
-@app.route("/")
+
+def choose_joke(exclude=None):
+    choices = [i for i in range(len(jokes)) if i != exclude]
+    index = random.choice(choices) if choices else 0
+    return {"id": index, "joke": jokes[index]}
+
+
+@app.get("/")
 def joke():
-    joke_text = random.choice(jokes)
-    html = f"""
-    <html>
-        <head>
-            <title>Random Joke</title>
-            <style>
-                body {{
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    height: 100vh;
-                    background-color: #f0f8ff;
-                    font-family: Arial, sans-serif;
-                }}
-                h1 {{
-                    font-size: 2.5em;
-                    color: #333;
-                    text-align: center;
-                }}
-            </style>
-        </head>
-        <body>
-            <h1>{joke_text}</h1>
-        </body>
-    </html>
-    """
-    return Response(html, mimetype="text/html")   # 👈 Force HTML rendering
+    return render_template("index.html", **choose_joke())
+
+
+@app.get("/api/joke")
+def random_joke():
+    response = jsonify(choose_joke(request.args.get("exclude", type=int)))
+    response.cache_control.no_store = True
+    return response
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
